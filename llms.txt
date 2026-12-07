@@ -1,0 +1,13 @@
+# Navarasu
+
+> Personal site of Navarasu: open source projects and writing.
+
+## Projects
+
+- [Ruby on Lambda](https://navarasu.com/ruby-on-lambda/): run Ruby gems on AWS Lambda, including native gems like pg, mysql2 and nokogiri. Tested examples for the Serverless Framework v3 and v4 (serverless-ruby-layer plugin), AWS SAM, AWS CDK, Terraform and container images. Full summary: https://navarasu.com/ruby-on-lambda/llms.txt
+- [One Dark Classic](https://navarasu.com/onedark/): One Dark theme for Neovim, VS Code, Sublime Text and terminals.
+
+## More
+
+- [Writing](https://navarasu.com/blog/)
+- [GitHub](https://github.com/navarasu)

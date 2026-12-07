@@ -1,0 +1,38 @@
+# Ruby on Lambda
+
+> Ruby gems and native libraries on AWS Lambda. Tested examples for the Serverless Framework v3 and v4 (serverless-ruby-layer plugin, also osls), AWS SAM, AWS CDK, Terraform and container images. By Navarasu; source: https://github.com/navarasu/serverless-ruby-layer
+
+## How gems get to Lambda
+
+- The Lambda Ruby runtime (ruby3.4) reads gems from /opt/ruby/gems/3.4.0 and system libraries from /opt/lib. A layer unpacks into /opt, so a layer zip with ruby/gems/3.4.0/ and lib/ needs no GEM_PATH or LD_LIBRARY_PATH settings.
+- Build native gems in the Lambda build image (public.ecr.aws/sam/build-ruby3.4:latest-arm64 or latest-x86_64) with Docker. Gems built on macOS don't load on Lambda.
+- AWS SAM's built-in Ruby build method puts layer gems in ruby/lib/vendor/bundle, which Lambda doesn't read (error: cannot load such file). Use BuildMethod: makefile: https://navarasu.com/ruby-on-lambda/guides/sam/
+- Serverless Framework v3 and v4 (and osls): the serverless-ruby-layer plugin (npm) builds the layer from the Gemfile in Docker (use_docker: true), installs system packages (docker_yums) and copies libraries (native_libs): https://navarasu.com/ruby-on-lambda/quickstart/
+
+## Gems
+
+- [pg](https://navarasu.com/ruby-on-lambda/gems/pg/): PostgreSQL client. Works as is with a Linux build. Nothing extra. Recent pg releases (1.7.1 tested) ship a ready-built Linux gem with libpq inside, so a Linux build (Docker) is all it needs. Older guides that copy libpq.so into the layer are out of date.
+- [mysql2](https://navarasu.com/ruby-on-lambda/gems/mysql2/): MySQL / MariaDB client. Needs setup. Install mariadb-connector-c-devel in the build image so mysql2 compiles, then copy libmariadb.so.3 into the layer's lib/ folder. The Lambda runtime doesn't have it. Error without the fix: "mysql client is missing. You may need to 'sudo apt-get install libmariadb-dev', 'sudo apt-get install libmysqlclient-dev' or 'sudo yum install mysql-devel', and try again."
+- [trilogy](https://navarasu.com/ruby-on-lambda/gems/trilogy/): MySQL client used by Rails. Needs setup. Install openssl-devel in the build image (the build fails with checking for pkg-config for openssl... not found without it). Then add gem "bigdecimal" to the Gemfile and require "bigdecimal" before require "trilogy": Ruby 3.4 no longer ships bigdecimal as a default gem, and trilogy loads it from C, which skips the layer's gem path. Error without the fix: "cannot load such file -- bigdecimal"
+- [sqlite3](https://navarasu.com/ruby-on-lambda/gems/sqlite3/): SQLite database. Works as is with a Linux build. Nothing extra. sqlite3 (2.10.2 tested) ships a ready-built Linux gem with SQLite inside.
+- [nokogiri](https://navarasu.com/ruby-on-lambda/gems/nokogiri/): HTML and XML parser. Works as is with a Linux build. Nothing extra. nokogiri ships ready-built Linux gems (x86_64 and aarch64) with libxml2 inside. Build on Linux so Bundler picks the Linux gem, not the macOS one.
+- [bcrypt](https://navarasu.com/ruby-on-lambda/gems/bcrypt/): password hashing. Works as is with a Linux build. Nothing extra. bcrypt compiles in the build image with no system packages.
+- [oj](https://navarasu.com/ruby-on-lambda/gems/oj/): fast JSON. Works as is with a Linux build. Nothing extra. oj compiles in the build image with no system packages.
+- [grpc](https://navarasu.com/ruby-on-lambda/gems/grpc/): gRPC and Protocol Buffers. Works as is with a Linux build. Nothing extra. grpc and google-protobuf ship ready-built Linux gems for x86_64 and aarch64.
+- [rbnacl](https://navarasu.com/ruby-on-lambda/gems/rbnacl/): libsodium encryption. Needs setup. rbnacl loads libsodium at runtime and the Lambda runtime doesn't have it. Install libsodium in the build image and copy libsodium.so.26 into the layer's lib/ folder. Error without the fix: "Could not open library 'sodium'"
+- [charlock_holmes](https://navarasu.com/ruby-on-lambda/gems/charlock_holmes/): character encoding detection (ICU). Needs setup. Install libicu-devel, gcc-c++ and which in the build image, then copy the four ICU libraries (libicudata, libicui18n, libicuuc, libicuio, version 67) into the layer's lib/ folder. Error without the fix: "extconf.rb:3:in 'Kernel#`': No such file or directory - which (Errno::ENOENT)"
+- [hexapdf](https://navarasu.com/ruby-on-lambda/gems/hexapdf/): PDF creation and editing. Needs setup. hexapdf depends on the openssl gem, which compiles against OpenSSL headers. Install openssl-devel in the build image. The Lambda runtime already has the OpenSSL libraries. Error without the fix: "checking for pkg-config for openssl... not found"
+- [tiktoken_ruby](https://navarasu.com/ruby-on-lambda/gems/tiktoken_ruby/): OpenAI tokenizer (Rust extension). Works as is with a Linux build. Nothing extra. tiktoken_ruby ships ready-built Linux gems (it's a Rust extension), so no Rust toolchain is needed.
+
+## Tools
+
+- [Serverless](https://navarasu.com/ruby-on-lambda/quickstart/)
+- [AWS SAM](https://navarasu.com/ruby-on-lambda/guides/sam/)
+- [AWS CDK](https://navarasu.com/ruby-on-lambda/guides/cdk/)
+- [Terraform](https://navarasu.com/ruby-on-lambda/guides/terraform/)
+- [Container image](https://navarasu.com/ruby-on-lambda/guides/container-image/)
+
+## Help
+
+- [Troubleshooting by error message](https://navarasu.com/ruby-on-lambda/troubleshooting/)
+- [Runtimes](https://navarasu.com/ruby-on-lambda/runtimes/), [arm64](https://navarasu.com/ruby-on-lambda/arm64/)
