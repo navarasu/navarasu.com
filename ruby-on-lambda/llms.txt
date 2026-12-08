@@ -8,6 +8,7 @@
 - Build native gems in the Lambda build image (public.ecr.aws/sam/build-ruby3.4:latest-arm64 or latest-x86_64) with Docker. Gems built on macOS don't load on Lambda.
 - AWS SAM's built-in Ruby build method puts layer gems in ruby/lib/vendor/bundle, which Lambda doesn't read (error: cannot load such file). Use BuildMethod: makefile: https://navarasu.com/ruby-on-lambda/guides/sam/
 - Serverless Framework v3 and v4 (and osls): the serverless-ruby-layer plugin (npm) builds the layer from the Gemfile in Docker (use_docker: true), installs system packages (docker_yums) and copies libraries (native_libs): https://navarasu.com/ruby-on-lambda/quickstart/
+- AWS SAM, AWS CDK, Terraform, container images: npx serverless-ruby-layer build --out <folder or .zip> --runtime ruby3.4 --arch arm64 builds the same layer, with the plugin's options as flags (--packages, --libs, --env, --docker-file, --ignore-gemfile-lock, --no-docker). Each tool guide has a full project.
 
 ## Gems
 
