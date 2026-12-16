@@ -26,6 +26,11 @@
 <priority>0.8</priority>
 </url>
 <url>
+<loc>https://navarasu.com/onedark/jetbrains/</loc>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
 <loc>https://navarasu.com/onedark/ghostty/</loc>
 <changefreq>monthly</changefreq>
 <priority>0.8</priority>
